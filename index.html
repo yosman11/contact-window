@@ -1,0 +1,125 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Contact Us</title>
+  <style>
+    :root {
+      --bg: #1f1f2e;
+      --panel: #2c2c3c;
+      --panel-soft: #dbe2f1;
+      --text: #ffffff;
+      --accent: #00a8a8;
+      --accent-hover: #008c8c;
+      --success: #90ff9a;
+      --error: #ff8f8f;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: Arial;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: var(--text);
+    }
+
+    .box { width: 350px; }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 5px;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    button {
+      background: var(--accent);
+      border: none;
+      padding: 10px;
+      width: 100%;
+      color: var(--text);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--accent-hover); }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.75;
+    }
+
+    #status {
+      margin-top: 10px;
+      min-height: 1.25rem;
+    }
+
+    .success { color: var(--success); }
+    .error { color: var(--error); }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Contact Us</h2>
+
+  <form id="form">
+    <input type="text" id="name" placeholder="First name" required>
+    <input type="email" id="email" placeholder="Your email address" required>
+    <textarea id="message" placeholder="Message..." required></textarea>
+    <button type="submit" id="submitButton">Send</button>
+  </form>
+
+  <div id="status"></div>
+</div>
+
+<script>
+  const form = document.getElementById("form");
+  const status = document.getElementById("status");
+  const submitButton = document.getElementById("submitButton");
+
+  function setStatus(message, type) {
+    status.innerText = message;
+    status.className = type;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const message = document.getElementById("message").value;
+
+    submitButton.disabled = true;
+    setStatus("Sending...", "");
+
+    try {
+      const res = await fetch("/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, message })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Could not send message. Please try again.");
+      }
+
+      setStatus(data.message, "success");
+      form.reset();
+    } catch (error) {
+      setStatus(error.message || "Could not send message. Please try again.", "error");
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
